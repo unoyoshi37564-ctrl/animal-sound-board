@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>動物の鳴き声ボード</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0a0a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      color: #aaa;
+      margin-bottom: 28px;
+      text-align: center;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+    }
+
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .sound-btn {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 22px 28px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #fff;
+      background: #1a1a1a;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+      transition: transform 0.1s ease, filter 0.1s ease, border-color 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      width: 100%;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.97);
+      filter: brightness(1.15);
+    }
+
+    .sound-btn .emoji {
+      font-size: 2.4rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .sound-btn .label {
+      font-size: 1.25rem;
+      letter-spacing: 0.05em;
+    }
+
+    .sound-btn .cry {
+      margin-left: auto;
+      font-size: 0.85rem;
+      opacity: 0.55;
+      letter-spacing: 0.04em;
+    }
+
+    .sound-btn.dog     { border-left: 4px solid #e07b54; }
+    .sound-btn.sheep   { border-left: 4px solid #5b9bd5; }
+    .sound-btn.uguisu  { border-left: 4px solid #5bbf8a; }
+    .sound-btn.chicken { border-left: 4px solid #d4ac3a; }
+
+    @media (min-width: 600px) {
+      .sound-btn {
+        padding: 28px 36px;
+      }
+      .sound-btn .emoji { font-size: 3rem; }
+      .sound-btn .label { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🐾 動物の鳴き声</h1>
+
+  <div class="board">
+    <button class="sound-btn dog"     onclick="play('sounds/dog.mp3')">
+      <span class="emoji">🐶</span>
+      <span class="label">犬</span>
+      <span class="cry">ワンワン</span>
+    </button>
+    <button class="sound-btn sheep"   onclick="play('sounds/sheep.mp3')">
+      <span class="emoji">🐑</span>
+      <span class="label">ヒツジ</span>
+      <span class="cry">メェメェ</span>
+    </button>
+    <button class="sound-btn uguisu"  onclick="play('sounds/uguisu.mp3')">
+      <span class="emoji">🐦</span>
+      <span class="label">ウグイス</span>
+      <span class="cry">ホーホケキョ</span>
+    </button>
+    <button class="sound-btn chicken" onclick="play('sounds/chicken.mp3')">
+      <span class="emoji">🐓</span>
+      <span class="label">ニワトリ</span>
+      <span class="cry">コケコッコー</span>
+    </button>
+  </div>
+
+  <script>
+    const cache = {};
+
+    function play(src) {
+      if (!cache[src]) {
+        cache[src] = new Audio(src);
+      }
+      const audio = cache[src];
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
+  </script>
+</body>
+</html>
