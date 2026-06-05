@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>動物の鳴き声ボード</title>
+  <title>Animal Sound Board</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@600;700&display=swap');
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -12,124 +14,238 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #0a0a0a;
+      font-family: 'Share Tech Mono', monospace;
+      background: #000;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 32px 20px;
+      overflow: hidden;
     }
 
-    h1 {
-      font-size: 1.3rem;
-      color: #aaa;
-      margin-bottom: 28px;
+    /* 背景のサイバーグリーングロー */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 50%, rgba(0,255,120,0.06) 0%, transparent 70%);
+      animation: bgPulse 4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes bgPulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50%       { opacity: 1;   transform: scale(1.08); }
+    }
+
+    /* スキャンライン */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,255,100,0.015) 3px,
+        rgba(0,255,100,0.015) 4px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .header {
+      position: relative;
+      z-index: 1;
       text-align: center;
-      letter-spacing: 0.08em;
-      font-weight: 500;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 0.65rem;
+      font-weight: 400;
+      color: #00ff78;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(0,255,120,0.8), 0 0 30px rgba(0,255,120,0.3);
+      animation: flicker 6s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 94%, 96%, 98%, 100% { opacity: 1; }
+      95%, 97%                 { opacity: 0.5; }
     }
 
     .board {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
     }
 
     .sound-btn {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 20px;
-      padding: 22px 28px;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
+      padding: 20px 24px;
+      border: 1px solid rgba(0,255,100,0.15);
+      border-radius: 8px;
       cursor: pointer;
-      font-weight: 600;
       color: #fff;
-      background: #1a1a1a;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.5);
-      transition: transform 0.1s ease, filter 0.1s ease, border-color 0.1s ease;
+      background: rgba(0,10,5,0.85);
+      overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       width: 100%;
+      outline: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .sound-btn:hover {
+      border-color: rgba(0,255,100,0.4);
+      box-shadow: 0 0 16px rgba(0,255,100,0.1), inset 0 0 20px rgba(0,255,100,0.04);
     }
 
     .sound-btn:active {
-      transform: scale(0.97);
-      filter: brightness(1.15);
+      transform: scale(0.975);
+      border-color: rgba(0,255,100,0.7);
+      box-shadow: 0 0 28px rgba(0,255,100,0.25), inset 0 0 30px rgba(0,255,100,0.08);
+    }
+
+    /* リップルフラッシュ */
+    .sound-btn .ripple {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,255,100,0.08);
+      opacity: 0;
+      border-radius: 8px;
+    }
+
+    .sound-btn.playing .ripple {
+      animation: rippleFade 0.5s ease forwards;
+    }
+
+    @keyframes rippleFade {
+      0%   { opacity: 1; }
+      100% { opacity: 0; }
     }
 
     .sound-btn .emoji {
-      font-size: 2.4rem;
+      font-size: 1.9rem;
       line-height: 1;
       flex-shrink: 0;
+      filter: grayscale(0.3) brightness(0.9);
     }
 
     .sound-btn .label {
-      font-size: 1.25rem;
-      letter-spacing: 0.05em;
+      flex: 1;
+      font-size: 1.1rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      color: #c8ffe0;
+      text-shadow: 0 0 8px rgba(0,255,100,0.4);
     }
 
-    .sound-btn .cry {
+    .sound-btn .icon-play {
       margin-left: auto;
-      font-size: 0.85rem;
-      opacity: 0.55;
-      letter-spacing: 0.04em;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(0,255,100,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: rgba(0,255,100,0.7);
+      transition: border-color 0.12s, color 0.12s, box-shadow 0.12s;
     }
 
-    .sound-btn.dog     { border-left: 4px solid #e07b54; }
-    .sound-btn.sheep   { border-left: 4px solid #5b9bd5; }
-    .sound-btn.uguisu  { border-left: 4px solid #5bbf8a; }
-    .sound-btn.chicken { border-left: 4px solid #d4ac3a; }
+    .sound-btn:hover .icon-play {
+      border-color: rgba(0,255,100,0.7);
+      color: #00ff78;
+      box-shadow: 0 0 10px rgba(0,255,100,0.3);
+    }
+
+    .sound-btn .icon-play svg {
+      width: 10px;
+      height: 10px;
+    }
 
     @media (min-width: 600px) {
-      .sound-btn {
-        padding: 28px 36px;
-      }
-      .sound-btn .emoji { font-size: 3rem; }
-      .sound-btn .label { font-size: 1.5rem; }
+      .sound-btn { padding: 26px 32px; gap: 24px; }
+      .sound-btn .emoji { font-size: 2.2rem; }
+      .sound-btn .label { font-size: 1.3rem; }
     }
   </style>
 </head>
 <body>
-  <h1>🐾 動物の鳴き声</h1>
+
+  <div class="header">
+    <h1>// Animal Sound Board</h1>
+  </div>
 
   <div class="board">
-    <button class="sound-btn dog"     onclick="play('sounds/dog.mp3')">
+
+    <button class="sound-btn" onclick="play(this, 'sounds/dog.mp3')">
+      <span class="ripple"></span>
       <span class="emoji">🐶</span>
-      <span class="label">犬</span>
-      <span class="cry">ワンワン</span>
+      <span class="label">DOG</span>
+      <span class="icon-play">
+        <svg viewBox="0 0 10 12" fill="currentColor"><polygon points="0,0 10,6 0,12"/></svg>
+      </span>
     </button>
-    <button class="sound-btn sheep"   onclick="play('sounds/sheep.mp3')">
+
+    <button class="sound-btn" onclick="play(this, 'sounds/sheep.mp3')">
+      <span class="ripple"></span>
       <span class="emoji">🐑</span>
-      <span class="label">ヒツジ</span>
-      <span class="cry">メェメェ</span>
+      <span class="label">SHEEP</span>
+      <span class="icon-play">
+        <svg viewBox="0 0 10 12" fill="currentColor"><polygon points="0,0 10,6 0,12"/></svg>
+      </span>
     </button>
-    <button class="sound-btn uguisu"  onclick="play('sounds/uguisu.mp3')">
+
+    <button class="sound-btn" onclick="play(this, 'sounds/uguisu.mp3')">
+      <span class="ripple"></span>
       <span class="emoji">🐦</span>
-      <span class="label">ウグイス</span>
-      <span class="cry">ホーホケキョ</span>
+      <span class="label">UGUISU</span>
+      <span class="icon-play">
+        <svg viewBox="0 0 10 12" fill="currentColor"><polygon points="0,0 10,6 0,12"/></svg>
+      </span>
     </button>
-    <button class="sound-btn chicken" onclick="play('sounds/chicken.mp3')">
+
+    <button class="sound-btn" onclick="play(this, 'sounds/chicken.mp3')">
+      <span class="ripple"></span>
       <span class="emoji">🐓</span>
-      <span class="label">ニワトリ</span>
-      <span class="cry">コケコッコー</span>
+      <span class="label">CHICKEN</span>
+      <span class="icon-play">
+        <svg viewBox="0 0 10 12" fill="currentColor"><polygon points="0,0 10,6 0,12"/></svg>
+      </span>
     </button>
+
   </div>
 
   <script>
     const cache = {};
 
-    function play(src) {
-      if (!cache[src]) {
-        cache[src] = new Audio(src);
-      }
+    function play(btn, src) {
+      if (!cache[src]) cache[src] = new Audio(src);
       const audio = cache[src];
       audio.currentTime = 0;
       audio.play().catch(() => {});
+
+      btn.classList.remove('playing');
+      void btn.offsetWidth;
+      btn.classList.add('playing');
+      btn.addEventListener('animationend', () => btn.classList.remove('playing'), { once: true });
     }
   </script>
 </body>
